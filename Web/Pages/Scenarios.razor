@@ -1,0 +1,50 @@
+@page "/scenarios"
+@inject IRiskAnalysisClient RiskClient
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Risk Scenarios - PortfolioGuard</PageTitle>
+
+<div class="page-header">
+    <h1>Risk Scenarios</h1>
+    <a href="/scenarios/create" class="btn btn-primary">+ New Scenario</a>
+</div>
+
+@if (scenarios == null)
+{
+    <p><em>Loading scenarios...</em></p>
+}
+else if (!scenarios.Any())
+{
+    <div class="empty-state">
+        <p>No scenarios available. Create one to begin analysis.</p>
+        <a href="/scenarios/create" class="btn btn-primary">Create Scenario</a>
+    </div>
+}
+else
+{
+    <div class="scenarios-list">
+        @foreach (var scenario in scenarios)
+        {
+            <div class="scenario-item">
+                <div class="scenario-info">
+                    <h3>@scenario.Name</h3>
+                    <p class="scenario-type">@scenario.Type</p>
+                    <p class="scenario-description">@scenario.Description</p>
+                </div>
+                <div class="scenario-actions">
+                    <a href="/scenarios/@scenario.Id" class="btn btn-sm btn-info">View</a>
+                    <a href="/scenarios/@scenario.Id/edit" class="btn btn-sm btn-warning">Edit</a>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private IEnumerable<RiskScenario>? scenarios;
+
+    protected override async Task OnInitializedAsync()
+    {
+        scenarios = await RiskClient.GetScenariosAsync();
+    }
+}

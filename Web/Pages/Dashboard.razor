@@ -1,0 +1,96 @@
+@page "/dashboard"
+@inject IPortfolioClient PortfolioClient
+
+<PageTitle>Dashboard - PortfolioGuard</PageTitle>
+
+<div class="dashboard">
+    <div class="dashboard-header">
+        <h1>Portfolio Dashboard</h1>
+        <a href="/portfolios/create" class="btn btn-primary">+ New Portfolio</a>
+    </div>
+
+    @if (portfolios == null)
+    {
+        <p><em>Loading dashboard...</em></p>
+    }
+    else if (!portfolios.Any())
+    {
+        <div class="empty-state">
+            <h2>Welcome to PortfolioGuard</h2>
+            <p>Create your first portfolio to get started with risk analysis.</p>
+            <a href="/portfolios/create" class="btn btn-primary btn-lg">Create Portfolio</a>
+        </div>
+    }
+    else
+    {
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-label">Total Portfolios</div>
+                <div class="stat-value">@portfolios.Count()</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total AUM</div>
+                <div class="stat-value">${@portfolios.Sum(p => p.TotalValue).ToString("F2")}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Positions</div>
+                <div class="stat-value">@portfolios.Sum(p => p.Positions.Count)</div>
+            </div>
+        </div>
+
+        <div class="portfolios-overview">
+            <h2>Your Portfolios</h2>
+            <div class="portfolios-grid">
+                @foreach (var portfolio in portfolios)
+                {
+                    <div class="portfolio-overview-card">
+                        <div class="card-header">
+                            <h3>@portfolio.Name</h3>
+                            <span class="badge">@portfolio.Positions.Count positions</span>
+                        </div>
+
+                        <div class="card-metrics">
+                            <div class="metric">
+                                <span class="metric-label">Portfolio Value</span>
+                                <span class="metric-value">${@portfolio.TotalValue.ToString("F2")}</span>
+                            </div>
+                        </div>
+
+                        @if (portfolio.Positions.Count > 0)
+                        {
+                            <div class="card-positions">
+                                <h4>Top Holdings</h4>
+                                <ul class="position-list">
+                                    @foreach (var position in portfolio.Positions.OrderByDescending(p => p.Value).Take(3))
+                                    {
+                                        <li>
+                                            <span class="position-ticker">@position.Security?.Ticker</span>
+                                            <span class="position-value">${@position.Value.ToString("F2")}</span>
+                                            <span class="position-return @(position.GainLoss >= 0 ? "positive" : "negative")">
+                                                @position.PercentageGainLoss.ToString("F2")%
+                                            </span>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <div class="card-footer">
+                            <a href="/portfolio/@portfolio.Id" class="btn btn-sm btn-info">View Details</a>
+                            <a href="/portfolio/@portfolio.Id/analyze" class="btn btn-sm btn-warning">Analyze Risk</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private IEnumerable<Portfolio>? portfolios;
+
+    protected override async Task OnInitializedAsync()
+    {
+        portfolios = await PortfolioClient.GetAllPortfoliosAsync();
+    }
+}

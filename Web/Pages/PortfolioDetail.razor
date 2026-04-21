@@ -1,0 +1,127 @@
+@page "/portfolio/{PortfolioId}"
+@inject IPortfolioClient PortfolioClient
+@inject IJSRuntime JSRuntime
+
+<PageTitle>@portfolio?.Name - PortfolioGuard</PageTitle>
+
+<div class="portfolio-detail">
+    @if (portfolio == null)
+    {
+        <p><em>Loading portfolio...</em></p>
+    }
+    else
+    {
+        <div class="portfolio-header">
+            <div>
+                <h1>@portfolio.Name</h1>
+                <p class="portfolio-meta">Portfolio ID: @portfolio.Id | Last Modified: @portfolio.LastModified.ToString("g")</p>
+            </div>
+            <div class="portfolio-actions">
+                <a href="/portfolios/@portfolio.Id/edit" class="btn btn-sm btn-warning">Edit</a>
+                <a href="/portfolios/@portfolio.Id/add-position" class="btn btn-sm btn-primary">+ Add Position</a>
+                <a href="/portfolios" class="btn btn-sm btn-secondary">Back</a>
+            </div>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <h3>Total Value</h3>
+                <p class="metric-value">${@portfolio.TotalValue.ToString("F2")}</p>
+            </div>
+            <div class="metric-card">
+                <h3>Total Positions</h3>
+                <p class="metric-value">@portfolio.Positions.Count</p>
+            </div>
+            <div class="metric-card">
+                <h3>Total Quantity</h3>
+                <p class="metric-value">@portfolio.TotalQuantity.ToString("F2")</p>
+            </div>
+            <div class="metric-card">
+                <h3>Created</h3>
+                <p class="metric-value">@portfolio.CreatedDate.ToString("MMM dd, yyyy")</p>
+            </div>
+        </div>
+
+        @if (portfolio.Positions.Count == 0)
+        {
+            <div class="empty-state">
+                <p>No positions yet. Add one to get started.</p>
+                <a href="/portfolios/@portfolio.Id/add-position" class="btn btn-primary">+ Add Position</a>
+            </div>
+        }
+        else
+        {
+            <div class="positions-section">
+                <h2>Holdings</h2>
+                <table class="positions-table">
+                    <thead>
+                        <tr>
+                            <th>Security</th>
+                            <th>Quantity</th>
+                            <th>Purchase Price</th>
+                            <th>Current Price</th>
+                            <th>Position Value</th>
+                            <th>Gain/Loss</th>
+                            <th>Return %</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var position in portfolio.Positions)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@position.Security?.Ticker</strong><br />
+                                    <small>@position.Security?.Name</small>
+                                </td>
+                                <td>@position.Quantity.ToString("F2")</td>
+                                <td>${@position.PurchasePrice.ToString("F2")}</td>
+                                <td>${@position.Security?.CurrentPrice.ToString("F2")}</td>
+                                <td class="font-bold">${@position.Value.ToString("F2")}</td>
+                                <td class="@(position.GainLoss >= 0 ? "positive" : "negative")">
+                                    $@position.GainLoss.ToString("F2")
+                                </td>
+                                <td class="@(position.PercentageGainLoss >= 0 ? "positive" : "negative")">
+                                    @position.PercentageGainLoss.ToString("F2")%
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-info" @onclick="() => EditPosition(position.SecurityId)">Edit</button>
+                                    <button class="btn btn-sm btn-danger" @onclick="() => RemovePosition(position.SecurityId)">Remove</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? PortfolioId { get; set; }
+
+    private Portfolio? portfolio;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (PortfolioId != null)
+        {
+            portfolio = await PortfolioClient.GetPortfolioAsync(PortfolioId);
+        }
+    }
+
+    private void EditPosition(string positionId)
+    {
+        // Navigate to edit position page
+    }
+
+    private async Task RemovePosition(string positionId)
+    {
+        if (portfolio != null && await JSRuntime.InvokeAsync<bool>("confirm", "Remove this position?"))
+        {
+            portfolio.Positions.RemoveAll(p => p.SecurityId == positionId);
+            await PortfolioClient.UpdatePortfolioAsync(portfolio);
+        }
+    }
+}

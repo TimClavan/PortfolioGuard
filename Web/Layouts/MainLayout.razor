@@ -1,0 +1,40 @@
+@namespace PortfolioGuard.Web.Layouts
+@inherits LayoutComponentBase
+
+<div class="page">
+    <div class="sidebar">
+        <nav class="nav-menu">
+            <div class="nav-brand">
+                <strong>📊 PortfolioGuard</strong>
+            </div>
+            <NavLink href="/" Match="NavLinkMatch.All" class="nav-link">
+                🏠 Home
+            </NavLink>
+            <NavLink href="/dashboard" class="nav-link">
+                📈 Dashboard
+            </NavLink>
+            <NavLink href="/portfolios" class="nav-link">
+                💼 Portfolios
+            </NavLink>
+            <NavLink href="/scenarios" class="nav-link">
+                ⚠️ Scenarios
+            </NavLink>
+            <NavLink href="/settings" class="nav-link">
+                ⚙️ Settings
+            </NavLink>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="content">
+            @Body
+        </div>
+        <footer class="app-footer">
+            <p>&copy; 2026 PortfolioGuard. All rights reserved.</p>
+        </footer>
+    </div>
+</div>
+
+@code {
+
+}

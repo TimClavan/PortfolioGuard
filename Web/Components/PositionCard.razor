@@ -1,0 +1,59 @@
+<div class="position-card">
+    <div class="position-header">
+        <div>
+            <h4>@Position?.Security?.Ticker</h4>
+            <p class="position-name">@Position?.Security?.Name</p>
+        </div>
+        <div class="position-value">
+            <span class="value-label">Current Value</span>
+            <span class="value-amount">${@Position?.Value.ToString("F2")}</span>
+        </div>
+    </div>
+
+    <div class="position-details">
+        <div class="detail-item">
+            <span>Quantity:</span>
+            <strong>@Position?.Quantity.ToString("F2")</strong>
+        </div>
+        <div class="detail-item">
+            <span>Avg Cost:</span>
+            <strong>${@Position?.PurchasePrice.ToString("F2")}</strong>
+        </div>
+        <div class="detail-item">
+            <span>Current Price:</span>
+            <strong>${@Position?.Security?.CurrentPrice.ToString("F2")}</strong>
+        </div>
+    </div>
+
+    <div class="position-performance">
+        <div class="performance-item">
+            <span>Gain/Loss $:</span>
+            <strong class="@(Position?.GainLoss >= 0 ? "positive" : "negative")">
+                $@Position?.GainLoss.ToString("F2")
+            </strong>
+        </div>
+        <div class="performance-item">
+            <span>Return %:</span>
+            <strong class="@(Position?.PercentageGainLoss >= 0 ? "positive" : "negative")">
+                @Position?.PercentageGainLoss.ToString("F2")%
+            </strong>
+        </div>
+    </div>
+
+    @if (OnRemove.HasDelegate)
+    {
+        <div class="position-actions">
+            <button class="btn btn-sm btn-danger" @onclick="() => OnRemove.InvokeAsync(Position?.SecurityId)">
+                Remove
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public Position? Position { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> OnRemove { get; set; }
+}

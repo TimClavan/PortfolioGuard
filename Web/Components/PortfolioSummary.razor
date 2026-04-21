@@ -1,0 +1,31 @@
+<div class="portfolio-summary">
+    <div class="summary-header">
+        <h3>@Portfolio.Name</h3>
+        <p class="summary-id">@Portfolio.Id</p>
+    </div>
+
+    <div class="summary-metrics">
+        <div class="metric-row">
+            <span class="label">Total Value:</span>
+            <span class="value">${@Portfolio.TotalValue.ToString("F2")}</span>
+        </div>
+        <div class="metric-row">
+            <span class="label">Positions:</span>
+            <span class="value">@Portfolio.Positions.Count</span>
+        </div>
+        <div class="metric-row">
+            <span class="label">Created:</span>
+            <span class="value">@Portfolio.CreatedDate.ToShortDateString()</span>
+        </div>
+    </div>
+
+    <div class="summary-actions">
+        <a href="/portfolio/@Portfolio.Id" class="btn btn-sm btn-info">View</a>
+        <a href="/portfolio/@Portfolio.Id/analyze" class="btn btn-sm btn-warning">Analyze</a>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public Portfolio? Portfolio { get; set; }
+}

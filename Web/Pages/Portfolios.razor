@@ -1,0 +1,64 @@
+@page "/portfolios"
+@inject IPortfolioClient PortfolioClient
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Portfolios - PortfolioGuard</PageTitle>
+
+<div class="page-header">
+    <h1>My Portfolios</h1>
+    <a href="/portfolios/create" class="btn btn-primary">+ New Portfolio</a>
+</div>
+
+@if (portfolios == null)
+{
+    <p><em>Loading portfolios...</em></p>
+}
+else if (!portfolios.Any())
+{
+    <div class="empty-state">
+        <p>No portfolios yet. Create one to get started.</p>
+        <a href="/portfolios/create" class="btn btn-primary">Create Portfolio</a>
+    </div>
+}
+else
+{
+    <div class="portfolio-grid">
+        @foreach (var portfolio in portfolios)
+        {
+            <div class="portfolio-card">
+                <h3>@portfolio.Name</h3>
+                <p class="portfolio-stat">Value: <strong>$@portfolio.TotalValue.ToString("F2")</strong></p>
+                <p class="portfolio-stat">Positions: <strong>@portfolio.Positions.Count</strong></p>
+                <p class="portfolio-date">Created: @portfolio.CreatedDate.ToShortDateString()</p>
+                <div class="card-actions">
+                    <a href="/portfolios/@portfolio.Id" class="btn btn-sm btn-info">View</a>
+                    <a href="/portfolios/@portfolio.Id/analyze" class="btn btn-sm btn-warning">Analyze</a>
+                    <button class="btn btn-sm btn-danger" @onclick="() => DeletePortfolio(portfolio.Id)">Delete</button>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private IEnumerable<Portfolio>? portfolios;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPortfolios();
+    }
+
+    private async Task LoadPortfolios()
+    {
+        portfolios = await PortfolioClient.GetAllPortfoliosAsync();
+    }
+
+    private async Task DeletePortfolio(string portfolioId)
+    {
+        if (await JSRuntime.InvokeAsync<bool>("confirm", "Are you sure you want to delete this portfolio?"))
+        {
+            await PortfolioClient.DeletePortfolioAsync(portfolioId);
+            await LoadPortfolios();
+        }
+    }
+}
